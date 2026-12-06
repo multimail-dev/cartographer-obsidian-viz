@@ -4,7 +4,7 @@
  *
  * Does:  reads an Obsidian vault from disk, builds a knowledge graph in memory
  *        (edges, PageRank, Louvain communities, connected components, clustering
- *        coefficients), and serves the Atlas UI + JSON API on localhost.
+ *        coefficients), and serves the Atlas UI + JSON API on 127.0.0.1 only.
  *
  * Usage:
  *   bun apps/atlas-ui/serve.ts                          # default ~/vault
@@ -30,6 +30,9 @@ import type { VaultNote, GraphEdge } from "./src/core/types";
 
 const VAULT_PATH = process.argv[2] ?? process.env.VAULT_PATH ?? join(process.env.HOME!, "vault");
 const PORT = parseInt(process.env.PORT ?? "4321", 10);
+// Plain HTTP serving private vault contents: bind to IPv4 loopback only so the
+// server is never reachable from LAN interfaces. Deliberately not configurable.
+const HOSTNAME = "127.0.0.1";
 
 // Static asset roots.
 const PUBLIC_ROOT = join(import.meta.dir, "public");
@@ -191,6 +194,7 @@ async function startServer(): Promise<void> {
   await loadIndexHtml();
 
   Bun.serve({
+    hostname: HOSTNAME,
     port: PORT,
     async fetch(req) {
       const url = new URL(req.url);
@@ -309,7 +313,7 @@ async function startServer(): Promise<void> {
     },
   });
 
-  console.log(`\nCartographer local server running at http://localhost:${PORT}`);
+  console.log(`\nCartographer local server running at http://${HOSTNAME}:${PORT}`);
   console.log(`Vault: ${VAULT_PATH} (${nodes.length} notes, ${edges.length} edges)`);
 }
 

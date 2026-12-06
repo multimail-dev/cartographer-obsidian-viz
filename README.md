@@ -9,7 +9,7 @@ No account required. No cloud. Just your vault.
 ```bash
 bun install && bun run build
 bun run local ~/path/to/vault
-# → http://localhost:4321
+# → http://127.0.0.1:4321 (loopback only)
 ```
 
 ## What it does
@@ -85,6 +85,14 @@ bun install
 bun run build
 bun run local ~/path/to/vault
 ```
+
+Requires Bun 1.4.4+ (pinned in `packageManager`; `bun.lock` is committed) and, for the Playwright suite, Node 24.7.0+.
+
+## Network surface
+
+- The local server binds to `127.0.0.1` only. It serves your vault over plain HTTP, so it is never exposed on LAN interfaces. To reach it from another machine, put your own TLS-terminating proxy or SSH tunnel in front of it.
+- The UI makes no third-party requests. Fonts come from your system: IBM Plex is used if installed, otherwise the system serif, sans and monospace stacks.
+- `.mcp.json.example` is a template for pointing an MCP client at a **remote** vault MCP server. Nothing in this repo reads it. Any remote endpoint you put there must be `https://` and should negotiate TLS 1.3 with the hybrid post-quantum key exchange `X25519MLKEM768`. Never point it at a plain-`http://` host other than loopback.
 
 ## License
 
